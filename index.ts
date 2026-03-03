@@ -1,11 +1,29 @@
-import express from 'express';
-import { setupMcpServer } from './server/index.js';
+#!/usr/bin/env node
 
-const app = express();
-const PORT = 3001;
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { registerGeneratorTools, registerQueryTools, registerScaffoldTools, registerValidatorTools } from "./tools/index.js";
 
-setupMcpServer(app);
+// Create MCP server
+const server = new McpServer({
+    name: "Payload CMS MCP",
+    version: "0.1.0"
+});
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-}); 
+// Register all tools
+registerGeneratorTools(server);
+registerQueryTools(server);
+registerScaffoldTools(server);
+registerValidatorTools(server);
+
+// Start stdio server
+async function main() {
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+    console.error("Payload MCP Server running on stdio");
+}
+
+main().catch((error) => {
+    console.error("Server error:", error);
+    process.exit(1);
+});
